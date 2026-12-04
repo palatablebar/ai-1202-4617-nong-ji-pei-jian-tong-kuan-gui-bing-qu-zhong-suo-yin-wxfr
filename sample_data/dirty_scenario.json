@@ -1,0 +1,71 @@
+{
+  "service": "sparemerge",
+  "dirty_batch_id": "agm-dirty-batch-01",
+  "valid_batch_id": "agm-valid-batch-01",
+  "normal_query": {
+    "text": "收割机拨禾指 76mm",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "4LZ-8型"
+  },
+  "dirty_query": {
+    "text": "收割机拨禾指́ ７６ｍｍ",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": ""
+  },
+  "zero_query": {
+    "text": "远洋拖网渔船绞纲机齿轮",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": ""
+  },
+  "stage_valid_rows": [
+    {
+      "item_id": "AGM-1707",
+      "title": "联合收割机双联切割动刀片 76mm 粗齿耐磨覆层",
+      "zone": "4LZ-8型",
+      "code": "BLD-76-COAT",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "76mm",
+        "粗齿",
+        "覆层"
+      ],
+      "base_metric": 95.0,
+      "base_score": 0.92,
+      "exposure_pos": 2,
+      "is_new": true,
+      "cluster_hint": "BLD76",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "stage_rows": [
+    {
+      "item_id": "AGM-1707",
+      "title": "联合收割机双联切割动刀片 76mm 粗齿耐磨覆层",
+      "zone": "4LZ-8型",
+      "code": "BLD-76-COAT",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "76mm",
+        "粗齿",
+        "覆层"
+      ],
+      "base_metric": 95.0,
+      "base_score": 0.92,
+      "exposure_pos": 2,
+      "is_new": true,
+      "cluster_hint": "BLD76",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "",
+      "title": "缺供应商编码脏配件",
+      "zone": "4LZ-8型",
+      "code": "",
+      "tags": [],
+      "base_metric": -50.0,
+      "base_score": 0.1
+    }
+  ]
+}

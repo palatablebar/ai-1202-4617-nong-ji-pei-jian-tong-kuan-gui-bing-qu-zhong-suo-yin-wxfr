@@ -1,0 +1,68 @@
+{
+  "service": "sparemerge",
+  "title": "农机配件同款归并去重索引",
+  "actor": "农机配件供应链目录专员",
+  "mode": "dedup",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18256,
+    "endpoint": "/api/v1/clusters"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "SPAREMERGE_DB_PATH",
+    "default_path": "data/sparemerge_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "machine_model",
+    "metric_name": "defect_ppm",
+    "metric_unit": "ppm",
+    "alt_unit": "pct",
+    "alt_scale": 10000.0,
+    "result_field": "canonical_spares"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "part_tokenizer",
+      "title": "配件文本归一与切词",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "supplier_catalog",
+      "title": "多商供货增量与回滚",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "recall_ban_gate",
+      "title": "召回停售批次拦截",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "shingle_matcher",
+      "title": "字符指纹与近似匹配",
+      "entry": "clusters"
+    },
+    {
+      "id": "M5",
+      "package": "quality_signals",
+      "title": "退换货双时点质检",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "canonical_merger",
+      "title": "顺序无关等价类归并",
+      "entry": "clusters"
+    },
+    {
+      "id": "M7",
+      "package": "merge_audit",
+      "title": "归并索引回执与审计",
+      "entry": "receipt/feedback"
+    }
+  ]
+}

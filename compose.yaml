@@ -1,0 +1,23 @@
+services:
+  sparemerge-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${SPAREMERGE_PORT:-18256}:18256"
+    environment:
+      SPAREMERGE_DB_PATH: /app/data/sparemerge_ledger.sqlite3
+      SPAREMERGE_PORT: "18256"
+      PYTHONPATH: /app/src
+    volumes:
+      - sparemerge_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:18256/healthz', timeout=2); assert r.status == 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+volumes:
+  sparemerge_data:

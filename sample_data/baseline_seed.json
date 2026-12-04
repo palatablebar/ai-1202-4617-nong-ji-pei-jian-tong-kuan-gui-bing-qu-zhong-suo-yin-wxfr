@@ -1,0 +1,201 @@
+{
+  "service": "sparemerge",
+  "domain_label": "农机易损配件同款归并",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "D-01",
+      "source": "收割机拨禾指",
+      "canonical": "联合收割机双联切割动刀片",
+      "priority": 24,
+      "equiv_group": "agm-blade",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "D-02",
+      "source": "收割机拨禾指",
+      "canonical": "手工割草镰刀片",
+      "priority": 4,
+      "equiv_group": "agm-sickle",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "D-03",
+      "source": "旋耕机弯刀",
+      "canonical": "IT245 锰钢旋耕弯刀",
+      "priority": 20,
+      "equiv_group": "agm-tiller",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "AGM-1701",
+      "title": "联合收割机双联切割动刀片 76mm 粗齿原厂",
+      "zone": "4LZ-8型",
+      "code": "BLD-76-OEM",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "76mm",
+        "粗齿",
+        "原厂"
+      ],
+      "base_metric": 120.0,
+      "base_score": 0.94,
+      "exposure_pos": 1,
+      "is_new": false,
+      "cluster_hint": "BLD76",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "AGM-1702",
+      "title": "联合收割机双联切割动刀片 76mm 粗齿副厂甲",
+      "zone": "4LZ-8型",
+      "code": "BLD-76-SUP1",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "76mm",
+        "粗齿",
+        "通用"
+      ],
+      "base_metric": 480.0,
+      "base_score": 0.89,
+      "exposure_pos": 2,
+      "is_new": false,
+      "cluster_hint": "BLD76",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "AGM-1703",
+      "title": "联合收割机双联切割动刀片 76mm 粗齿副厂乙",
+      "zone": "4LZ-8型",
+      "code": "BLD-76-SUP2",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "76mm",
+        "粗齿",
+        "通用"
+      ],
+      "base_metric": 350.0,
+      "base_score": 0.87,
+      "exposure_pos": 3,
+      "is_new": true,
+      "cluster_hint": "BLD76",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "AGM-1704",
+      "title": "联合收割机双联切割动刀片 淬火裂纹停售批",
+      "zone": "4LZ-8型",
+      "code": "BLD-76-BAN",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "76mm",
+        "粗齿"
+      ],
+      "base_metric": 950.0,
+      "base_score": 0.97,
+      "exposure_pos": 1,
+      "is_new": false,
+      "cluster_hint": "BLD76",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "AGM-1705",
+      "title": "IT245 锰钢旋耕弯刀 左弯加厚款",
+      "zone": "1GQN-200",
+      "code": "TIL-245-L",
+      "tags": [
+        "IT245",
+        "锰钢旋耕弯刀",
+        "左弯",
+        "加厚"
+      ],
+      "base_metric": 160.0,
+      "base_score": 0.86,
+      "exposure_pos": 4,
+      "is_new": false,
+      "cluster_hint": "TIL245",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "AGM-1706",
+      "title": "联合收割机双联切割动刀片 84mm 细齿水稻专款",
+      "zone": "4LZ-9型",
+      "code": "BLD-84-RICE",
+      "tags": [
+        "联合收割机双联切割动刀片",
+        "84mm",
+        "细齿",
+        "水稻"
+      ],
+      "base_metric": 140.0,
+      "base_score": 0.88,
+      "exposure_pos": 5,
+      "is_new": true,
+      "cluster_hint": "BLD84",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "AGM-1704",
+      "reason": "QUENCH_CRACK_RECALL",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "AGM-1701",
+      "value": 115.0,
+      "unit": "ppm",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T05:00:00Z",
+      "ingested_at": "2026-12-01T05:03:00Z"
+    },
+    {
+      "item_id": "AGM-1702",
+      "value": 0.052,
+      "unit": "pct",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T06:00:00Z",
+      "ingested_at": "2026-12-01T06:04:00Z"
+    },
+    {
+      "item_id": "AGM-1701",
+      "value": 2500.0,
+      "unit": "ppm",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T19:00:00Z",
+      "ingested_at": "2026-12-02T19:02:00Z"
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "收割机拨禾指 76mm",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "4LZ-8型"
+    },
+    "dirty": {
+      "text": "收割机拨禾指́ ７６ｍｍ",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    },
+    "zero": {
+      "text": "远洋拖网渔船绞纲机齿轮",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": ""
+    }
+  }
+}
