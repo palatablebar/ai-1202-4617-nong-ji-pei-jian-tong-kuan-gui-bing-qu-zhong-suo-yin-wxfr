@@ -11,9 +11,11 @@ from sparemerge.part_tokenizer.service import AgriSpareLexiconService
 from sparemerge.supplier_catalog.service import AgriSpareCatalogConflictError, AgriSpareCatalogService
 from sparemerge.recall_ban_gate.service import AgriSpareRestrictionService
 from sparemerge.shingle_matcher.service import AgriSpareRecallService
+from sparemerge.shingle_matcher.contracts import AgriSpareRecallResult
 from sparemerge.quality_signals.service import AgriSpareTelemetryService
 from sparemerge.canonical_merger.service import AgriSpareRankerService
 from sparemerge.merge_audit.service import AgriSpareAuditService, AgriSpareStaleReceiptError
+from sparemerge.dialog_context import AgriSpareDialogGate, agm_plan_dialog_gate, agm_quota_bucket_key
 
 
 class SpareMergePipeline:
@@ -59,7 +61,7 @@ class SpareMergePipeline:
         history: Optional[Sequence[str]] = None,
         export_receipt_path: Optional[Path] = None,
     ) -> Dict[str, Any]:
-        """执行从词典解析、禁售过滤、双路召回、双时点遥测到重排与回执签发的完整链路。"""
+        """执行从词典解析、禁售过滤、多轮规格闸门、双路召回、双时点遥测到重排与回执签发的完整链路。"""
         with self.agm_lock:
             parsed = self.agm_lexicon.parse_agm_request(
                 query_text,
@@ -73,13 +75,34 @@ class SpareMergePipeline:
                 at,
                 user_id,
             )
-            recall_res = self.agm_recall.retrieve_agm_candidates(
-                parsed,
-                items,
-                visibility,
-                zone,
-            )
+            # 多轮追问规格闸门：继承/覆盖尺寸与描述词，落盘到可见目录；
+            # 沿用尺寸仅剩停售件时判定配额留空，且不跨尺寸回填。
+            dialog_resolution = parsed.agm_dialog
+            if dialog_resolution is not None:
+                dialog_gate = agm_plan_dialog_gate(dialog_resolution, items, visibility)
+            else:
+                dialog_gate = AgriSpareDialogGate()
+            if dialog_gate.agm_unavailable:
+                recall_res = AgriSpareRecallResult(
+                    agm_status=dialog_gate.agm_reason_code,
+                    agm_tier_used=0,
+                    agm_trace=dialog_gate.agm_trace,
+                    agm_hits=(),
+                )
+            else:
+                recall_res = self.agm_recall.retrieve_agm_candidates(
+                    parsed,
+                    items,
+                    visibility,
+                    zone,
+                    agm_gate_ids=dialog_gate.agm_allowed_ids,
+                )
             bundle = self.agm_telemetry.resolve_agm_bundle(items, at)
+            quota_bucket_key = (
+                agm_quota_bucket_key(dialog_gate.agm_applied_facets)
+                if dialog_gate.agm_gate_plan in ("merged", "current_only")
+                else ""
+            )
             plan = self.agm_ranker.rank_agm_candidates(
                 recall_res,
                 items,
@@ -88,6 +111,8 @@ class SpareMergePipeline:
                 subject_id,
                 layer,
                 at,
+                agm_quota_bucket_key=quota_bucket_key,
+                agm_grounded_answer=dialog_gate.agm_grounded_answer,
             )
             slip = self.agm_audit.issue_agm_receipt(
                 parsed,
@@ -99,6 +124,19 @@ class SpareMergePipeline:
                 export_receipt_path,
             )
             plan_data = plan.serialize_agm_plan()
+            dialog_resolution_data = (
+                dialog_resolution.serialize_agm_dialog()
+                if dialog_resolution is not None
+                else None
+            )
+            dialog_gate_data = dialog_gate.serialize_agm_gate()
+            dialog_gate_data["quota_summary"] = {
+                "requested_limit": int(limit),
+                "allocated_canonical_clusters": len(plan_data["canonical_spares"]),
+                "empty_slots": max(0, int(limit) - len(plan_data["canonical_spares"])),
+                "quota_left_empty": bool(dialog_gate.agm_unavailable),
+                "effective_dimension": dialog_gate.agm_dimension,
+            }
             return {
                 "service": "sparemerge",
                 "evaluated_at": at,
@@ -109,6 +147,16 @@ class SpareMergePipeline:
                 "breaker_tripped": plan_data["breaker_tripped"],
                 "breaker_reason": plan_data["breaker_reason"],
                 "grounded_answer": plan_data["grounded_answer"],
+                "context_carryover": list(parsed.agm_carryover),
+                "dialog_context": (
+                    {**dialog_resolution_data, "gate": dialog_gate_data}
+                    if dialog_resolution_data is not None
+                    else {"gate": dialog_gate_data}
+                ),
+                "dialog": {
+                    "resolution": dialog_resolution_data,
+                    "gate": dialog_gate_data,
+                },
                 "query_analysis": parsed.serialize_agm_query(),
                 "visibility": visibility.serialize_agm_visibility(),
                 "recall": recall_res.serialize_agm_recall(),

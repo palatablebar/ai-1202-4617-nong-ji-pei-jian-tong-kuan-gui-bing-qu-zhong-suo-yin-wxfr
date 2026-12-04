@@ -2,10 +2,10 @@ import sqlite3
 from typing import Any, Dict, List, Optional, Sequence
 
 from sparemerge.part_tokenizer.contracts import AgriSpareParsedQuery, AgriSpareTermRule
+from sparemerge.part_tokenizer.dialog import agm_resolve_dialog_context
 from sparemerge.part_tokenizer.shingle_norm import (
     agm_build_equivalence_classes,
     agm_detect_rule_overlaps,
-    agm_merge_dialog_context,
     agm_rewrite_with_spans,
     agm_select_best_rules,
 )
@@ -83,10 +83,18 @@ class AgriSpareLexiconService:
         agm_history: Optional[Sequence[str]] = None,
     ) -> AgriSpareParsedQuery:
         agm_rules = self.list_agm_rules()
+        agm_lex_gen = self.current_agm_lex_gen()
         agm_amap = agm_select_best_rules(agm_rules, agm_at)
         agm_ntxt, agm_rtxt, agm_sp, agm_exp = agm_rewrite_with_spans(spare_query, agm_amap)
-        agm_carry = agm_merge_dialog_context(agm_exp, list(agm_history or ()))
-        for agm_ct in agm_carry:
+        # 多轮追问上下文：历史话轮按当前词典重新解析，抽取并继承规格切面。
+        agm_dialog = agm_resolve_dialog_context(
+            spare_query,
+            agm_exp,
+            list(agm_history or ()),
+            agm_amap,
+            agm_lex_gen,
+        )
+        for agm_ct in agm_dialog.agm_carry_terms:
             if agm_ct not in agm_exp:
                 agm_exp.append(agm_ct)
         agm_eq = agm_build_equivalence_classes(agm_rules)
@@ -95,10 +103,11 @@ class AgriSpareLexiconService:
             spare_query=spare_query,
             agm_norm_query=agm_ntxt,
             agm_rewritten_query=agm_rtxt,
-            agm_lex_gen=self.current_agm_lex_gen(),
+            agm_lex_gen=agm_lex_gen,
             agm_spans=tuple(agm_sp),
             agm_terms=tuple(agm_exp),
             agm_equiv_map=agm_eq,
             agm_overlaps=tuple(agm_ovs),
-            agm_carryover=agm_carry,
+            agm_carryover=agm_dialog.agm_carry_terms,
+            agm_dialog=agm_dialog,
         )

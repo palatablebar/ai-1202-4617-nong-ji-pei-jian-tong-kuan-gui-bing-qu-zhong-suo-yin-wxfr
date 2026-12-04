@@ -59,10 +59,27 @@ class AgriSpareRankerService:
         agm_subj: str = "",
         agm_layer: str = "",
         agm_at: str = "2026-12-02T10:00:00Z",
+        agm_quota_bucket_key: str = "",
+        agm_grounded_answer: str = "",
     ) -> AgriSpareRankingPlan:
         if not agm_rec.agm_hits:
-            agm_ref = "AGM_REFUSED_NO_AUTHORIZED_EVIDENCE" if "dedup" == "dialog_rag" else ""
-            return AgriSpareRankingPlan(agm_outcome_code=agm_rec.agm_status, agm_entries=(), agm_answer=agm_ref)
+            agm_ref = agm_grounded_answer or (
+                "AGM_REFUSED_NO_AUTHORIZED_EVIDENCE" if "dedup" == "dialog_rag" else ""
+            )
+            return AgriSpareRankingPlan(
+                agm_outcome_code=agm_rec.agm_status,
+                agm_entries=(),
+                agm_quotas={},
+                agm_answer=agm_ref,
+            )
         agm_imap = {it.spare_id: it for it in spare_parts}
         agm_ents = agm_select_entries(agm_rec.agm_hits, agm_imap, agm_bundle.agm_signals, agm_limit=agm_limit)
-        return AgriSpareRankingPlan(agm_outcome_code=agm_rec.agm_status, agm_entries=tuple(agm_ents))
+        # 配额桶按规格切面归集：桶内归并主料号数即该桶占用配额，总和等于返回条目数。
+        agm_quotas: Dict[str, int] = {}
+        if agm_quota_bucket_key and agm_ents:
+            agm_quotas = {agm_quota_bucket_key: len(agm_ents)}
+        return AgriSpareRankingPlan(
+            agm_outcome_code=agm_rec.agm_status,
+            agm_entries=tuple(agm_ents),
+            agm_quotas=agm_quotas,
+        )

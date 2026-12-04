@@ -138,6 +138,7 @@ class AgriSpareRequestHandler(BaseHTTPRequestHandler):
             user_id = qs.get("user_id", [""])[0] or None
             subject_id = qs.get("subject_id", [""])[0]
             layer = qs.get("layer", [""])[0]
+            hist_list = [str(h) for h in qs.get("history", []) if str(h).strip()]
             try:
                 limit = max(1, min(20, int(qs.get("limit", ["5"])[0])))
             except ValueError:
@@ -150,6 +151,7 @@ class AgriSpareRequestHandler(BaseHTTPRequestHandler):
                 user_id=user_id,
                 subject_id=subject_id,
                 layer=layer,
+                history=hist_list or None,
             )
             self._send_agm_json(HTTPStatus.OK, result)
             return
@@ -182,7 +184,12 @@ class AgriSpareRequestHandler(BaseHTTPRequestHandler):
         try:
             if route == "/api/v1/clusters":
                 hist_raw = body.get("history")
-                hist_list: Optional[List[str]] = [str(x) for x in hist_raw] if isinstance(hist_raw, list) else None
+                if isinstance(hist_raw, list):
+                    hist_list: Optional[List[str]] = [str(x) for x in hist_raw]
+                elif isinstance(hist_raw, str) and hist_raw.strip():
+                    hist_list = [hist_raw]
+                else:
+                    hist_list = None
                 res = self._pipe.execute_agm_query(
                     query_text=str(body.get("query", body.get("text", ""))),
                     at=at,

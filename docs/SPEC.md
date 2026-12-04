@@ -37,6 +37,15 @@
 - `GET /api/v1/receipts/<receipt_id>` → `200 OK`（有效） / `409 Conflict`（世代已漂移） / `404 Not Found`。
 - `POST /api/v1/receipts/<receipt_id>/feedback` → `200 OK` / `409 Conflict`（陈旧回执拦截）。
 
+### 3.1 多轮追问上下文契约（`/api/v1/clusters`）
+
+- 请求体可选 `history: string[]`（时间正序，最后一条为“上一条”用户原话）；`GET /api/v1/clusters` 支持重复 `history` 查询参数；CLI 对应可重复传入 `--history`。
+- 解析层（`query_analysis.dialog_context`）对每条历史话轮按**查询时点生效的词典**重新改写，并抽取规格切面：尺寸（`76mm`/`７６ｍｍ`/`76毫米` 等，归一为 mm）与描述词轴（粗齿/细齿、左弯/右弯、加厚、覆层、原厂/副厂、作物、材质等）。
+- 切面合并规则：历史切面为底，本轮显式切面同轴覆盖；本轮无任何规格切面的短追问（如“替换刀片”）按 `inherit_history_facets` 完整继承上文尺寸；本轮更换描述词标记 `spec_changed`，合并约束无解时闸门退化为“仅本轮显式切面”（`gate_plan=current_only`，`relaxed_to_current_spec=true`），以识别“换一个描述词即找别的规格”。
+- 目录闸门（响应顶层 `dialog.gate`）只在当前可见条目上执行硬过滤：明确改报尺寸后旧尺寸料号不进入召回与归并；沿用尺寸在可见目录中无命中（仅剩停售/窗口外条目）时返回 `outcome_code=AGM_DIALOG_SPEC_UNAVAILABLE`、`canonical_spares=[]`、`quota_allocation={}`，轨迹含 `agm:dialog:quota_left_empty_no_cross_dimension_backfill`，绝不以其他尺寸补齐；`dialog.gate.availability` 给出目标尺寸的全目录存量与停售明细。
+- `quota_allocation` 在规格闸门命中时为 `{"dimension:<值>": <归并主料号数>}`（描述词退化时为 `{"<轴>:<值>": n}`），桶内计数之和等于 `canonical_spares` 条数；空配额时为 `{}`，`dialog.gate.quota_summary` 另给 `requested_limit/allocated_canonical_clusters/empty_slots/quota_left_empty`。
+- 词典世代更新后，历史携带词条（`dialog_context.carryover_terms` 与各 `history_turns[].resolved_terms`）一律来自现行规则，`carry_revalidated_against_current_lexicon=true` 且 `carry_lexicon_generation` 等于当前 `lexicon` 世代；旧词义的规范词不会被冻结携带。
+
 ## 4. CLI 子命令约定
 
 - `python3 -m sparemerge init-db [--force]`：建表并幂等装载 `sample_data/baseline_seed.json`。

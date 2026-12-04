@@ -1,4 +1,4 @@
-from typing import Sequence
+from typing import Optional, Sequence
 
 from sparemerge.part_tokenizer.contracts import AgriSpareParsedQuery
 from sparemerge.supplier_catalog.contracts import AgriSpareCatalogItem
@@ -16,9 +16,16 @@ class AgriSpareRecallService:
         agm_tzone: str = "",
         agm_bscale: float = 1.0,
         agm_sscale: float = 1.0,
+        agm_gate_ids: Optional[Sequence[str]] = None,
     ) -> AgriSpareRecallResult:
         agm_vset = set(agm_vis.agm_visible_ids)
-        agm_vitems = [it for it in spare_parts if it.spare_id in agm_vset]
+        agm_gate_set = None if agm_gate_ids is None else set(agm_gate_ids)
+        agm_vitems = [
+            it
+            for it in spare_parts
+            if it.spare_id in agm_vset
+            and (agm_gate_set is None or it.spare_id in agm_gate_set)
+        ]
         return agm_execute_recall(
             agm_vis_items=agm_vitems,
             agm_qterms=agm_parsed.agm_terms,

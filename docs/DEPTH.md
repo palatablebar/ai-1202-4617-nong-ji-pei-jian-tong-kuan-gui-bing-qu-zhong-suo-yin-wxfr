@@ -16,6 +16,7 @@
 | M5 | 退换货双时点质检 | 读取双时点合规的不良率读数作为权威主条择优依据。 | `src/sparemerge/quality_signals/contracts.py`, `src/sparemerge/quality_signals/return_feed.py`, `src/sparemerge/quality_signals/service.py` | `tests/test_quality_signals.py` |
 | M6 | 顺序无关等价类归并 | 使用顺序无关并查集归并同款候选并按确定性规则选定主料号。 | `src/sparemerge/canonical_merger/contracts.py`, `src/sparemerge/canonical_merger/union_elect.py`, `src/sparemerge/canonical_merger/service.py` | `tests/test_canonical_merger.py` |
 | M7 | 归并索引回执与审计 | 记录主从料号映射与版本指纹，源目录变更后拒用旧索引回执。 | `src/sparemerge/merge_audit/contracts.py`, `src/sparemerge/merge_audit/cluster_proof.py`, `src/sparemerge/merge_audit/service.py` | `tests/test_merge_audit.py` |
+| M1-D | 多轮追问规格上下文归并 | 从历史话轮按现行词典重解析并抽取尺寸/描述词切面，同轴覆盖继承；规格闸门硬过滤、停售尺寸配额留空且不跨尺寸回填。 | `src/sparemerge/part_tokenizer/dialog.py`, `src/sparemerge/dialog_context.py` | `tests/test_dialog_followup.py` |
 
 ## 深度陷阱登记表
 
@@ -32,3 +33,4 @@
 | TRAP-50 | 监测实验分组流量配比偏斜（SRM）及异常失败率，超阈值立即触发护栏告警与熔断 | `src/sparemerge/quality_signals/return_feed.py` | `tests/test_quality_signals.py::TestAgriSpareTelemetry::test_srm_guardrail_breach_detection` |
 | TRAP-52 | 相近同款或重复候选项按主标识归并展示，并保留被归并成员列表供核查 | `src/sparemerge/canonical_merger/union_elect.py` | `tests/test_canonical_merger.py::TestAgriSpareRanker::test_dedup_or_ranking_members` |
 | TRAP-54 | 脏查询、空白字符或过期凭据进入请求链时优雅退化并返回清晰可观测状态，不崩溃 | `src/sparemerge/part_tokenizer/service.py` | `tests/test_part_tokenizer.py::TestAgriSpareLexicon::test_dirty_query_graceful_degradation` |
+| TRAP-55 | 多轮短追问省略尺寸时从历史继承规格并仍按同款归并；本轮明确改报尺寸后旧尺寸料号硬排除；沿用尺寸仅剩停售件时 `AGM_DIALOG_SPEC_UNAVAILABLE` 配额留空、禁止跨尺寸回填；历史话轮必须按查询时现行词典重解析，规则更新后旧词义不冻结 | `src/sparemerge/part_tokenizer/dialog.py`, `src/sparemerge/dialog_context.py`, `src/sparemerge/pipeline.py` | `tests/test_dialog_followup.py::TestAgriSpareDialogFollowup` |
